@@ -143,21 +143,21 @@ The plugin carries the `actual` skill, which teaches Claude Code the CLI's comma
 **Copy and paste**
 
 ```bash
-claude plugin marketplace add actual-software/actual-skill
-claude plugin install actual-cli@actual-cli-skills
+claude plugin marketplace add actual-software/actual-plugin
+claude plugin install actual@actual-ai
 claude plugin list
 ```
 
 **Expected output** (the end of it)
 
 ```text
-  ❯ actual-cli@actual-cli-skills
-    Version: 1.4.0
+  ❯ actual@actual-ai
+    Version: 2.0.0
     Scope: user
     Status: ✔ enabled
 ```
 
-You'll also see `6 userConfig options not yet set`. Those just tune the hooks, which this lab leaves idle, so you can skip them.
+You'll also see `8 userConfig options not yet set`. Those just tune the hooks, which this lab leaves idle, so you can skip them.
 
 ### 4. Put the new ADR 0001 in your rig
 
