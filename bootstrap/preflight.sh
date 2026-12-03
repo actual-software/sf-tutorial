@@ -49,6 +49,7 @@ pinned() {
 BD_PINNED="$(pinned BD_VERSION)"
 DOLT_PINNED="$(pinned DOLT_VERSION)"
 GC_PINNED="$(pinned GC_VERSION)"
+GC_BOX_COMMIT="$(pinned GC_BOX_COMMIT)"
 
 # gc is checked against a floor rather than an exact version, matching the gate
 # in bootstrap.sh so this script's verdict predicts that one. bootstrap.sh
@@ -68,6 +69,18 @@ version_at_least() {
     if (( 10#${have_part:-0} < 10#${want_part:-0} )); then return 1; fi
   done
   return 0
+}
+
+# A cloud box's gc reports `dev` instead of a version. Prints the commit
+# `gc version --long` names when it is the box build pinned in deps.sh; the
+# commit is abbreviated, so a prefix matches. bootstrap.sh carries a copy.
+gc_box_commit() {
+  local commit
+  [ -n "$GC_BOX_COMMIT" ] || return 1
+  commit="$(gc version --long 2>/dev/null \
+    | sed -n '1s/^[^ ]* (commit: \([0-9a-f]\{7,40\}\), built: .*/\1/p')"
+  [ -n "$commit" ] && [ "${GC_BOX_COMMIT#"$commit"}" != "$GC_BOX_COMMIT" ] || return 1
+  printf '%s\n' "$commit"
 }
 
 # --------------------------------------------------------------------------
@@ -179,6 +192,8 @@ if command -v gc >/dev/null 2>&1; then
     ok "gc: ${gc_actual:-present} (no pin found in deps.sh)"
   elif version_at_least "${gc_actual:-0}" "$GC_PINNED"; then
     ok "gc: ${gc_actual:-unknown} (at or above the pinned $GC_PINNED)"
+  elif [ -z "$gc_actual" ] && gc_commit="$(gc_box_commit)"; then
+    ok "gc: source build at commit $gc_commit (the cloud box build, newer than the pinned $GC_PINNED)"
   else
     fail "gc: ${gc_actual:-unknown} is older than the pinned $GC_PINNED — run ./deps.sh (or ./preflight.sh --install)"
   fi

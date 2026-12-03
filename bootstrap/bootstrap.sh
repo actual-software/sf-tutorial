@@ -27,6 +27,7 @@ pinned() {
 BD_PINNED="$(pinned BD_VERSION)"
 DOLT_PINNED="$(pinned DOLT_VERSION)"
 GC_PINNED="$(pinned GC_VERSION)"
+GC_BOX_COMMIT="$(pinned GC_BOX_COMMIT)"
 
 if [ -z "$BD_PINNED" ] || [ -z "$DOLT_PINNED" ] || [ -z "$GC_PINNED" ]; then
   echo "==> Could not read the pinned versions from ${HERE}/deps.sh"
@@ -87,8 +88,22 @@ version_at_least() {
   return 0
 }
 
+# A cloud box's gc reports `dev` instead of a version. Prints the commit
+# `gc version --long` names when it is the box build pinned in deps.sh; the
+# commit is abbreviated, so a prefix matches. preflight.sh carries a copy.
+gc_box_commit() {
+  local commit
+  [ -n "$GC_BOX_COMMIT" ] || return 1
+  commit="$(gc version --long 2>/dev/null \
+    | sed -n '1s/^[^ ]* (commit: \([0-9a-f]\{7,40\}\), built: .*/\1/p')"
+  [ -n "$commit" ] && [ "${GC_BOX_COMMIT#"$commit"}" != "$GC_BOX_COMMIT" ] || return 1
+  printf '%s\n' "$commit"
+}
+
 gc_version=$(gc version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
-if ! version_at_least "$gc_version" "$GC_MIN_VERSION"; then
+if [ -z "$gc_version" ] && gc_commit="$(gc_box_commit)"; then
+  echo "==> gc is the cloud box build at commit ${gc_commit}"
+elif ! version_at_least "$gc_version" "$GC_MIN_VERSION"; then
   echo "==> gc is older than this tutorial supports (found: ${gc_version:-unknown})"
   echo "==> Please run ./deps.sh, which builds gc ${GC_MIN_VERSION}."
   exit 1
