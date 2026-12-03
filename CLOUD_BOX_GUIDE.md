@@ -26,6 +26,7 @@ Running the two days on your own machine instead? You don't need this page. Go s
 - **A Mac or a Linux computer.** Windows works too, with its own install steps in the [sfbox README](https://github.com/actual-software/sfbox#windows).
 - **The Google account or email address your instructor added.** Only addresses on the cohort's list can sign in. An address with no Google account behind it, such as a work address on Microsoft mail, can sign in with a code sent to it instead.
 - **A browser on that same computer.** The sign-in hands back to `sfbox` on the computer that started it, so finishing it on your phone won't work.
+- **An authenticator app,** such as Google Authenticator, Microsoft Authenticator or 1Password, usually on your phone. Your first sign-in links it to `sfbox`, and every sign-in after that asks for a six-digit code from it, so install it before step 2.
 - **Your own account for at least one coding agent:** a Claude subscription (Pro, Max, Team or Enterprise) for Claude Code, a ChatGPT account for Codex, or a Google account for Gemini CLI. Sign in with the account itself rather than an API key, because `gc init` checks each agent's sign-in and refuses API keys.
 
 ## Setup at a glance
@@ -59,8 +60,8 @@ The script picks the build for your computer, checks it against the release's ch
 **Expected output**
 
 ```text
-==> Downloading sfbox v2.5.0 for darwin/arm64
-==> Installed sfbox v2.5.0 at /Users/you/.local/bin/sfbox
+==> Downloading sfbox v2.9.0 for darwin/arm64
+==> Installed sfbox v2.9.0 at /Users/you/.local/bin/sfbox
 ==> Next, sign in: sfbox login
 ```
 
@@ -88,7 +89,14 @@ sfbox version
 sfbox login
 ```
 
-Your browser opens on the sign-in page. Choose **Sign in with Google** and pick the account your instructor added. If your address has no Google account and the page offers **Email me a code**, choose that: enter the address, then type in the six-digit code from the email, which works once, for 10 minutes. When the page says *You're signed in*, close the tab and go back to your terminal.
+Your browser opens on the sign-in page. Choose **Sign in with Google** and pick the account your instructor added. If your address has no Google account and the page offers **Email me a code**, choose that: enter the address, then type in the six-digit code from the email, which works once, for 10 minutes.
+
+Unless your address ends in `@actual.ai`, the page then asks for a code from your authenticator app:
+
+- **The first time,** it shows a QR code. Scan it with the app, or type the key shown under it into the app if you can't scan, then type the six-digit code the app shows for `sfbox` and choose **Sign in**. You do this once.
+- **Every time after that,** type the code the app shows for `sfbox` at that moment.
+
+When the page says *You're signed in*, close the tab and go back to your terminal. `sfbox login` waits five minutes for the page. If it gives up while you set up the app, run it again and type a code from the app, which stays set up.
 
 **Expected output**
 
@@ -114,7 +122,7 @@ sfbox list
 
 ```text
 NAME     STATE  VM       COHORT       EXPIRY
-ada-sfi  ready  RUNNING  sfi-2026-10  2026-11-14
+ada-sfi  ready  RUNNING  sfi-2026-10  2026-11-14T23:59:59.999999999Z
 ```
 
 If your box is there, skip to [step 4](#step-4-open-the-boxs-terminal) with its name. A `STATE` of `provisioning` means it's still being made, so wait a minute and run `sfbox list` again until it reads `ready`.
@@ -140,6 +148,8 @@ sfbox create ada-sfi
 ```
 
 If the command is interrupted before the box is ready, run the same `sfbox create` again. It picks the box back up and keeps watching.
+
+**Your box has an end date.** A box you create yourself expires seven days after you create it, and one your instructor made expires on the date they set. `sfbox list` shows the moment, in UTC, in its `EXPIRY` column, or `-` for a box that doesn't expire. A day before, you get an email saying so: download anything you want to keep with `sfbox download` (see [Everyday commands](#everyday-commands)), or ask your instructor for a later date. Once the moment passes, the box is deleted and its files are kept as a zip until the date the next email gives. `sfbox archives` lists it, and `sfbox archives download <box>` saves it to the current folder.
 
 ## Step 4: open the box's terminal
 
@@ -168,6 +178,16 @@ Type `exit` to leave. The box keeps running, and everything under `/home/ubuntu`
 ## Step 5: sign in to your coding agent
 
 Do this in the box's terminal, for the agent you'll use. You can sign in to more than one. The curriculum's examples use Claude Code, so if you use Codex or Gemini CLI, put `codex` or `gemini` where a page sets the provider to `claude`, and ask an instructor if you're not sure where.
+
+**One command for steps 5 and 6.** Boxes made since November 9, 2026 carry `gas-city-signin`, which runs both sign-ins for you:
+
+**Copy and paste** (on the box)
+
+```bash
+gas-city-signin
+```
+
+It asks which coding agents to sign in to (type their numbers, such as `1 3`, or `all`) and starts each one's sign-in in turn: open the link it prints in your laptop's browser, sign in, and carry the code across, as the sections below describe. Then it offers GitHub's browser sign-in from step 6 or a token you paste. It ends with one line per sign-in, and when each reads `ok`, go on to [step 7](#step-7-back-to-the-tutorial). It keeps any sign-in that already works, so run it again to retry one that failed. If the box says `command not found`, it was made before the command existed, so use the steps below.
 
 The steps below were checked on the agent versions the box ships.
 
@@ -252,12 +272,16 @@ These run on your laptop and work only on your own boxes. `sfbox help` lists the
 | `sfbox stop <box>` | Stops the box's VM. Your files stay, and a stopped box costs only its disks |
 | `sfbox start <box>` | Starts it again. Give it about a minute to boot before `sfbox ssh` |
 | `sfbox download <box> <folder>` | Copies a folder from the box to your laptop, leaving out sign-in files |
+| `sfbox upload <box> <file or folder>` | Copies a file or folder from your laptop to the box, leaving out sign-in files. Needs v2.7.0 or later |
 | `sfbox delete <box>` | Deletes the box, once you've typed its name to confirm |
 | `sfbox ui` | Opens your boxes in a browser on your laptop, where you can also create a box, open its terminal and browse its files |
 | `sfbox dashboard <box>` | Opens your factory's dashboard from the box in your laptop's browser, until you press Ctrl-C. Needs v2.4.0 or later |
+| `sfbox forward <box> <port>` | Opens a web app that runs on the box at that port in your laptop's browser, until you press Ctrl-C. Needs v2.6.0 or later |
 
 - **`status`'s `Health` line looks only for a factory in `~/city`.** The one you build in W3 lives in `~/software-factory-intensive/factory1`, so that line keeps reading `service=inactive` and `city=no` while yours runs. Check yours from its own directory on the box with `gc session list`.
 - **`download` reads a folder name without a leading `/` from your home on the box, `/home/ubuntu`.** `sfbox download ada-sfi software-factory-intensive/factory1` copies that folder into `./factory1` on your laptop. `--to <folder>` picks another local name, and an existing local folder is replaced only with `--force`. The copy leaves out every `.ssh` folder, each coding agent's sign-in file, `gh`'s token and `~/city/.env`. A `.env` in your W3 factory's folder is copied like any other file.
+- **`upload` puts the copy in your home on the box, `/home/ubuntu`, under its own name.** `sfbox upload ada-sfi ~/Downloads/course.zip` makes `/home/ubuntu/course.zip`. `--to <path>` names another place, read from `/home/ubuntu` unless it starts with `/`. Quote a `~` in it (`--to '~/course.zip'`), or your laptop's shell turns it into your laptop's home. Something already at that path on the box is replaced only with `--force`.
+- **`forward` takes one or more ports.** `sfbox forward ada-sfi 3000` opens port 3000 on the box at `http://127.0.0.1:3000/` on your laptop, or at a free port it prints if 3000 is taken there. `8080:3000` puts it at port 8080 instead, and stops if 8080 is taken. It opens the first address in your browser, and the addresses work until you press Ctrl-C. If you have only one box, you can leave out its name.
 - **`delete` takes two or three minutes** and removes the box's VM, disk and accounts. A snapshot of its disk is kept for now, so an instructor can still recover files, but download anything you want to keep first.
 
 ## Your boxes in a browser
@@ -294,10 +318,12 @@ About the page itself:
 - **The sign-in page refuses your Google account.** That account isn't on the cohort's list. Tell your instructor which account you used.
 - **No code arrives by email.** Give it a minute and check your spam folder. Codes only go to addresses on the cohort's list, so if one still hasn't come, tell your instructor which address you typed. **Send a new code** works once a minute.
 - **The page says the code is wrong or has expired.** Check the digits, or send a new code. A code works once, for 10 minutes, and allows five tries.
+- **The page says the app code didn't match.** Type the code the app shows for `sfbox` right now. A sign-in allows five tries, and `sfbox login` again starts a new one. If no code ever matches, turn on your phone's automatic time setting, since the codes follow the clock.
+- **The page says app codes are paused or switched off.** Ten wrong codes in 24 hours pause them until the time the page gives, and 30 in a row switch them off. Ask your instructor to reset your app; your next sign-in then shows a new QR code. Do the same if you lose the app, for example with a new phone.
 - **`no sign-in came back`.** The browser sign-in didn't finish in time, or it finished on another device. Run `sfbox login` again and finish it in a browser on this computer.
 - **`the name "…" is taken; pick another`.** Someone else has a box with that name, so choose another.
 - **`you already have … boxes, the most a person can own`.** Use a box you already have, which `sfbox list` shows, or delete one you're done with using `sfbox delete <box>` after downloading anything you want from it.
-- **`no box named "…"`.** Check the spelling against `sfbox list`. Someone else's box gives the same answer, since you can only reach your own.
+- **`no box named "…"`.** Check the spelling against `sfbox list`. Someone else's box gives the same answer, since you can only reach your own. A box past its expiry date is deleted too, and `sfbox archives` lists the files kept from it.
 - **`box … is provisioning; wait until it is ready`.** The box is still being made. Run `sfbox create` with its name to watch it finish. If that says the box is busy, the create making it is still running, so wait a minute and run it again.
 - **`Box …'s access grants haven't reached Google yet`.** Normal for a new box. Let `sfbox ssh` keep trying.
 - **`sfbox ssh` fails in a new box's first minute, ending `Run the same command again to resume.`** Wait a minute, then run `sfbox ssh` again.
