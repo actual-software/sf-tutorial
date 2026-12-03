@@ -13,6 +13,10 @@
   DOLT_VERSION=2.2.2
   GC_VERSION=1.4.0
   GC_COMMIT=a7297c511d637a3609947386f3389d76ddb2f23b
+  # Not installed here. Cloud boxes ship gc built from source at this later
+  # commit, which reports `dev` instead of a version, so preflight.sh and
+  # bootstrap.sh accept it by commit.
+  GC_BOX_COMMIT=6112963d2b85086adccb9457751c6d8572aed9c1
   # Upstream, not the actual-software fork: that fork sits hundreds of commits
   # behind with no commits of its own.
   GC_REPO=gastownhall/gascity
