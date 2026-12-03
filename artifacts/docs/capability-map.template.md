@@ -8,11 +8,12 @@ Naming the layer is most of the thinking, because it decides what file you open.
 
 | Layer | You are changing | Shape of the change |
 | --- | --- | --- |
-| **Agent** | What an agent knows and how it judges | A prompt template, an `agent.toml` |
-| **Formula** | What steps a job has and what they depend on | A `*.formula.toml`, often extending an existing one |
-| **Order** | When something happens with no human present | An `order.toml` with a `cooldown`, `cron`, `condition` or `event` trigger |
+| **Pack** | What capabilities exist at all | One `gc import add`, often of one of the six Day 2 options |
+| **Agent** | What an agent knows and how it judges | A prompt template, or an `agent.toml` |
+| **Formula** | What steps a job has and what they depend on | A `*.formula.toml`, often an `extends` of an existing one |
+| **Order** | When something happens with no human present | An `order.toml` with a `cron`, `cooldown`, `condition` or `event` trigger |
 
-If a change does not fit any of the three, it is probably a change to your *project* rather than to your factory. Write it down somewhere else.
+If a change does not fit any of the four, it is probably a change to your *project* rather than to your factory. Write it down somewhere else.
 
 ## The map
 
