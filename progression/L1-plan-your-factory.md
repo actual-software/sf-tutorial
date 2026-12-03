@@ -135,7 +135,10 @@ cd "$MY_RIG_PATH/docs"
 npx skills add https://github.com/audiojak/manifest-generator
 ```
 
-Each coding agent reads skills from its own location — Claude Code from `.claude/skills`, others elsewhere. Select the install option matching your agent, then choose the installation scope and method (symlink is recommended).
+Each coding agent reads skills from its own location: Claude Code from `.claude/skills`, many others from a shared `.agents/skills`. The installer asks for an installation scope, the agents to install to and an installation method (symlink is recommended). Two of its questions need a particular answer:
+
+- **Which agents do you want to install to?** The installer asks this when it finds more than one agent, as it does on the cloud box. The agents that share `.agents/skills` are always included, but Claude Code isn't ticked. If you use Claude Code, type `claude` to search, press Space to tick Claude Code, then press Enter. Without that, Claude Code won't find the skill.
+- **Install the find-skills skill?** Answer No. It installs globally, for every project, and this course doesn't use it.
 
 Invoke it inside a session with your coding agent:
 
@@ -145,12 +148,26 @@ claude /manifest-generator
 # Or invoke /manifest-generator inside whichever CLI coding agent you use.
 ```
 
-It will ask you questions and produce two files in `docs/`:
+If Claude Code opens with a `Quick safety check` about this folder, as it does on the cloud box, `No, exit` is selected. Choose `Yes, I trust this folder`.
+
+The generator then asks you questions and produces two files in `docs/`:
 
 - **`PROJECT_MANIFEST.md`** — what the project is: its domain, its architecture, its conventions, its testing story.
 - **`SOFTWARE_FACTORY_MANIFEST.md`** — what a factory for it should do: which gates matter here, what a reviewer should cite, what must never be automated.
 
 The second one is the one people skip and then need. It is the document your capability map argues with in the next lab.
+
+Whatever factory you run, the generator writes the same pipeline into `SOFTWARE_FACTORY_MANIFEST.md`: six agents in a fixed order (Planner, Architect, Designer, Coder, Reviewer, Deployer), with a human gate after the Architect and another after the Reviewer. It describes a factory your project could have, not the one you are running, so map its roles onto your base factory before L2 compares the two:
+
+| Manifest role | In your base factory |
+| --- | --- |
+| Planner | The mayor, or you, writing and slinging beads |
+| Architect | The architect, which checks each diff against your decision records after the code is written |
+| Designer and Coder | The polecat, which designs and codes in one step |
+| Reviewer | The refinery, which waits for the architect's verdict and then approves the work itself |
+| Deployer | The refinery's merge into `main`, or a pull request for a bead slung `--on mol-polecat-pr` |
+
+Neither human gate is built in. The second comes closest in step 4, where `--on mol-polecat-pr` leaves the merge to you.
 
 ### 4. Get real beads in
 

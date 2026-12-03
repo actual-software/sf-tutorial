@@ -71,7 +71,7 @@ box ready
 /usr/local/bin/gc
 /usr/local/bin/bd
 /usr/local/bin/dolt
-/usr/bin/gh
+/usr/local/bin/gh
 ```
 
 `gas-city-boot-status` prints nothing once the box has finished starting, so `box ready` means it has. The four paths are the image's own tools. After them, `gh auth status` should name the GitHub account you signed in with in the guide.

@@ -123,7 +123,7 @@ cd "$MY_RIG_PATH" && git log --oneline -1 -- docs/current/capability-map.md
 
 ```text
 capability map: present
-a row count in the high single digits or low teens, counting the header
+13 for five rows, 16 for eight: the layer table and the map's header lines count too
 a commit
 ```
 
