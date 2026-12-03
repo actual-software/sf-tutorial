@@ -60,8 +60,8 @@ The script picks the build for your computer, checks it against the release's ch
 **Expected output**
 
 ```text
-==> Downloading sfbox v2.9.0 for darwin/arm64
-==> Installed sfbox v2.9.0 at /Users/you/.local/bin/sfbox
+==> Downloading sfbox v2.10.0 for darwin/arm64
+==> Installed sfbox v2.10.0 at /Users/you/.local/bin/sfbox
 ==> Next, sign in: sfbox login
 ```
 
@@ -165,11 +165,13 @@ You land in a shell on the box as the `ubuntu` user, in `/home/ubuntu`:
 ubuntu@box-ada-sfi:~$
 ```
 
-A brand-new box takes a minute or two before it lets you in. `sfbox ssh` says so and keeps trying for a few minutes, so let it run:
+A brand-new box takes a minute or two before it lets you in. `sfbox ssh` says what it's waiting for and keeps trying for a few minutes, so let it run:
 
 ```text
-==> Box ada-sfi's access grants haven't reached Google yet, which takes a new box a minute or two. Trying again until 9:42AM.
+==> Google isn't issuing box ada-sfi's access token yet. Trying again until 9:42AM.
 ```
+
+`sfbox ssh` may then print a line or two more like it, naming IAP or the box itself. [Troubleshooting](#troubleshooting) says what each one means.
 
 In a new box's first minute, `sfbox ssh` can also stop with an error ending in `Run the same command again to resume.` Wait a minute, then run `sfbox ssh` again. The second try works.
 
@@ -325,7 +327,8 @@ About the page itself:
 - **`you already have … boxes, the most a person can own`.** Use a box you already have, which `sfbox list` shows, or delete one you're done with using `sfbox delete <box>` after downloading anything you want from it.
 - **`no box named "…"`.** Check the spelling against `sfbox list`. Someone else's box gives the same answer, since you can only reach your own. A box past its expiry date is deleted too, and `sfbox archives` lists the files kept from it.
 - **`box … is provisioning; wait until it is ready`.** The box is still being made. Run `sfbox create` with its name to watch it finish. If that says the box is busy, the create making it is still running, so wait a minute and run it again.
-- **`Box …'s access grants haven't reached Google yet`.** Normal for a new box. Let `sfbox ssh` keep trying.
+- **`Google isn't issuing box …'s access token yet`, `IAP isn't accepting box …'s token yet` or `Box … isn't accepting this session's sign-in key yet`.** `sfbox ssh` is waiting for Google to issue the token that lets it reach your box, for IAP (Google's gateway to the box) to accept that token, or for the box to accept the sign-in key `sfbox ssh` made for this connection. A new box can take a minute or two over these, and one you've had for a while can refuse for a few seconds. Let `sfbox ssh` keep trying.
+- **`Box …'s access grants haven't reached Google yet`.** The same waits, as `sfbox` releases before v2.10.0 word them. Let it keep trying.
 - **`sfbox ssh` fails in a new box's first minute, ending `Run the same command again to resume.`** Wait a minute, then run `sfbox ssh` again.
 - **`box … is TERMINATED, so nothing on it can answer`.** Your box is stopped. Run `sfbox start <box>`, give it a minute to boot, then run `sfbox ssh` again.
 - **`… already exists; pass --force to replace it, or name another folder with --to`.** `sfbox download` found a folder where it would put the copy. Name another with `--to`, or pass `--force` to replace it.
