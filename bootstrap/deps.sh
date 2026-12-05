@@ -4,22 +4,18 @@
 #
 # The constants below are the single source of truth for all three pins.
 # preflight.sh and bootstrap.sh read them from here rather than restating them,
-# so changing a version means editing exactly one line. bd and dolt come from
-# release tarballs; gc is built from source at a pinned commit, so it carries a
-# commit and a repo alongside its version.
+# so changing a version means editing exactly one line, plus Dolt's digests
+# below when DOLT_VERSION moves. All three come from release archives, each
+# checked against its release's SHA-256 before it is installed.
   set -euo pipefail
 
-  BD_VERSION=1.1.0
-  DOLT_VERSION=2.2.2
-  GC_VERSION=1.4.0
-  GC_COMMIT=a7297c511d637a3609947386f3389d76ddb2f23b
-  # Not installed here. Cloud boxes ship gc built from source at this later
-  # commit, which reports `dev` instead of a version, so preflight.sh and
-  # bootstrap.sh accept it by commit.
+  BD_VERSION=1.3.4
+  DOLT_VERSION=2.7.9
+  GC_VERSION=1.5.1
+  # Not installed here. Cloud boxes ship gc built from source at this commit,
+  # which reports `dev` instead of a version, so preflight.sh and bootstrap.sh
+  # accept it by commit.
   GC_BOX_COMMIT=6112963d2b85086adccb9457751c6d8572aed9c1
-  # Upstream, not the actual-software fork: that fork sits hundreds of commits
-  # behind with no commits of its own.
-  GC_REPO=gastownhall/gascity
   INSTALL_DIR="${HOME}/.local/bin"
   mkdir -p "$INSTALL_DIR"
   
@@ -46,6 +42,15 @@
     exit 1
   fi
 
+  # Dolt publishes no checksum file, so these are the SHA-256 asset digests its
+  # GitHub release lists for DOLT_VERSION.
+  case "$os-$arch" in
+    darwin-amd64) dolt_sha=132d25ac45e522d4262109881fc2ccc683feb73e1f3406bf55c7c36fdef67365 ;;
+    darwin-arm64) dolt_sha=50c9d7e3be0a322f3e53047c6c5f61a944c599f4c90e18c5d1474fbd769e3f7f ;;
+    linux-amd64) dolt_sha=f0967dfa540c029ccb0d38adc8f27ef2048abd8e33576c1ab8ea57961f57e08f ;;
+    linux-arm64) dolt_sha=193585c3abb28ae8385bfb4efef0110867f81eec5b353a4f55a50684648c3f7e ;;
+  esac
+
   tmp=$(mktemp -d) && trap 'rm -rf "$tmp"' EXIT
   cd "$tmp"
 
@@ -63,61 +68,28 @@
   dolt_dir="dolt-${os}-${arch}"
   curl -fsSL -o dolt.tar.gz \
     "https://github.com/dolthub/dolt/releases/download/v${DOLT_VERSION}/${dolt_dir}.tar.gz"
+  "${SHA256_CHECK[@]}" <(printf '%s  dolt.tar.gz\n' "$dolt_sha")
   tar -xzf dolt.tar.gz
   install -m 755 "${dolt_dir}/bin/dolt" "${INSTALL_DIR}/dolt"
 
   # --- gascity (gc) ---
-  # gc has no release tarball to fetch, so it is built from source at the
-  # pinned commit. Budget a few minutes the first time.
-  #
-  # Prefer the copy this script installs when deciding whether a build is
-  # needed, so the answer does not depend on where an older gc sits in PATH.
-  gc_bin=""
-  if [ -x "${INSTALL_DIR}/gc" ]; then
-    gc_bin="${INSTALL_DIR}/gc"
-  elif command -v gc >/dev/null 2>&1; then
-    gc_bin="$(command -v gc)"
-  fi
+  gc_asset="gascity_${GC_VERSION}_${os}_${arch}.tar.gz"
+  curl -fsSL -o "$gc_asset" \
+    "https://github.com/gastownhall/gascity/releases/download/v${GC_VERSION}/${gc_asset}"
+  curl -fsSL -o gc-checksums.txt \
+    "https://github.com/gastownhall/gascity/releases/download/v${GC_VERSION}/gascity_${GC_VERSION}_checksums.txt"
+  "${SHA256_CHECK[@]}" <(grep " ${gc_asset}\$" gc-checksums.txt)
+  mkdir gc-release
+  tar -xzf "$gc_asset" -C gc-release
+  install -m 755 gc-release/gc "${INSTALL_DIR}/gc"
 
-  gc_at_pin=false
-  if [ -n "$gc_bin" ]; then
-    installed_gc_commit=$("$gc_bin" version --long 2>/dev/null \
-      | sed -n 's/.*commit: \([0-9a-f][0-9a-f]*\).*/\1/p' || true)
-    # `gc version --long` abbreviates the commit, so a match reads as "the
-    # installed value is a prefix of the pin". A gc built any other way reports
-    # `commit: unknown`, which matches nothing and earns a rebuild.
-    if [ -n "$installed_gc_commit" ] \
-       && [ "${GC_COMMIT#"$installed_gc_commit"}" != "$GC_COMMIT" ]; then
-      gc_at_pin=true
-    fi
-  fi
-
-  if [ "$gc_at_pin" = true ]; then
-    echo "gc ${GC_VERSION} already built from the pinned commit ${GC_COMMIT:0:9}; skipping the build."
-  else
-    if ! command -v go >/dev/null 2>&1; then
-      echo "gc is built from source and needs Go on PATH, which is missing." >&2
-      echo "Install Go from https://go.dev/dl/, then re-run this script." >&2
-      exit 1
-    fi
-    echo "Building gc ${GC_VERSION} from ${GC_REPO} at ${GC_COMMIT:0:9}. This takes a few minutes."
-    # Clone with history: the Makefile reads the version string off the
-    # checked-out tag, so a tagless clone would build as "dev".
-    git clone --quiet "https://github.com/${GC_REPO}.git" gascity
-    # `make install` builds ./cmd/gc into $(go env GOPATH)/bin and symlinks it
-    # into ~/.local/bin, alongside bd and dolt.
-    ( cd gascity && git checkout --quiet "$GC_COMMIT" && make install )
-    if [ -x "${INSTALL_DIR}/gc" ]; then
-      gc_bin="${INSTALL_DIR}/gc"
-    elif command -v gc >/dev/null 2>&1; then
-      gc_bin="$(command -v gc)"
-    fi
-  fi
-
-  # Verify
+  # Verify. Each tool's first line comes from captured output: under pipefail,
+  # `| head -1` ends the script when a tool prints more, as dolt does with its
+  # newer-release warning.
+  first_line() { local out; out="$("$@")"; printf '%s\n' "${out%%$'\n'*}"; }
   "${INSTALL_DIR}/bd" --version
-  "${INSTALL_DIR}/dolt" version | head -1
-  "${gc_bin:-${INSTALL_DIR}/gc}" version --long | head -1
+  first_line "${INSTALL_DIR}/dolt" version
+  first_line "${INSTALL_DIR}/gc" version --long
 
   echo "Installed to ${INSTALL_DIR}. Ensure it's on your PATH:"
   echo '  export PATH="$HOME/.local/bin:$PATH"'

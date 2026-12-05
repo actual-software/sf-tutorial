@@ -36,5 +36,5 @@ Read the plan it shows you, then answer `yes`. Detach with `Ctrl-b` then `d`.
 
 ## Two things to know
 
-- **Codex on gc v1.4.0 gets no pack skills.** That build writes them to `.codex/skills`, a directory Codex never reads, so the skill never reaches the agent. Newer gc builds, including the one on the cloud box, write to `.agents/skills`. Claude gets the skill on either build.
+- **Codex on gc v1.4.0 gets no pack skills.** That build writes them to `.codex/skills`, a directory Codex never reads, so the skill never reaches the agent. Newer gc builds, including the release W2 installs on a laptop and the one on the cloud box, write to `.agents/skills`. Claude gets the skill on either build.
 - **The import is pinned to a commit.** Because this pack sits inside your `sf-tutorial` clone, which is a git repository, `gc import add` records the clone's current commit, and agents read the skill from that commit, not from your working tree. A new commit doesn't move that lock, and neither does `gc import upgrade`, so remove the import and add it again to pick up a committed change. While you're editing the skill, copy the pack somewhere outside git and import the copy instead, so an edit to `SKILL.md` reaches agents with no commit at all.

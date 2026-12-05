@@ -102,7 +102,7 @@ This path installs by hand what the box image already carries, and every command
 
 ### 1. Install the tools
 
-You'll need git, tmux, curl and jq, plus lsof, pgrep, flock and timeout, which `gc` itself refuses to start a city without; preflight checks for all of them. You'll also need the GitHub CLI, `gh`; Go, because `deps.sh` builds `gc` from source; and the CLI for at least one coding agent.
+You'll need git, tmux, curl and jq, plus lsof, pgrep, flock and timeout, which `gc` itself refuses to start a city without; preflight checks for all of them. You'll also need the GitHub CLI, `gh`; Go, which gc uses to build the Slack adapter in [hardening 08](../hardening/08-slack-notifications.md); and the CLI for at least one coding agent.
 
 **Copy and paste** (macOS, with [Homebrew](https://brew.sh))
 
@@ -110,7 +110,7 @@ You'll need git, tmux, curl and jq, plus lsof, pgrep, flock and timeout, which `
 brew install git tmux jq flock gh go
 ```
 
-macOS already ships lsof and pgrep, and `gc` accepts the system `python3` in place of `timeout`. On Linux, install them all from your package manager (`sudo apt-get install -y git tmux curl jq lsof procps util-linux coreutils` on Ubuntu or Debian). Most desktop installs already have `procps`, `util-linux` and `coreutils`, but minimal and container images often lack `lsof`. Then install `gh` from [GitHub's Linux instructions](https://github.com/cli/cli/blob/trunk/docs/install_linux.md), and Go from [go.dev/dl](https://go.dev/dl/), since your distribution's own Go package is often older than the build wants.
+macOS already ships lsof and pgrep, and `gc` accepts the system `python3` in place of `timeout`. On Linux, install them all from your package manager (`sudo apt-get install -y git tmux curl jq lsof procps util-linux coreutils` on Ubuntu or Debian). Most desktop installs already have `procps`, `util-linux` and `coreutils`, but minimal and container images often lack `lsof`. Then install `gh` from [GitHub's Linux instructions](https://github.com/cli/cli/blob/trunk/docs/install_linux.md), and Go from [go.dev/dl](https://go.dev/dl/), since your distribution's own Go package is often older than that build wants.
 
 Install your coding agent from its own instructions: [Claude Code](https://docs.claude.com/en/docs/claude-code/setup), [Codex](https://github.com/openai/codex) or [Gemini CLI](https://github.com/google-gemini/gemini-cli).
 
@@ -128,7 +128,7 @@ cd sf-tutorial/bootstrap
 
 ### 3. Install gc, bd and dolt
 
-`deps.sh` installs `bd`, `dolt` and `gc` at the pinned versions into `~/.local/bin`. `bd` and `dolt` are downloaded as release archives and checksum-verified; `gc` has no release archive, so it is built from source at a pinned commit. Expect the first run to spend a few minutes on that build. A later run skips it once the installed `gc` reports the pinned commit, so re-running the script is cheap.
+`deps.sh` installs `bd`, `dolt` and `gc` at the pinned versions into `~/.local/bin`. All three arrive as release archives, each checked against its release's SHA-256 before it's installed, so a run takes about a minute and is safe to repeat.
 
 **Copy and paste**
 
@@ -140,15 +140,14 @@ chmod +x deps.sh preflight.sh
 **Expected output**
 
 ```text
-beads_1.1.0_darwin_arm64.tar.gz: OK
-Building gc 1.4.0 from gastownhall/gascity at a7297c511. This takes a few minutes.
-go build -ldflags "-X main.version=1.4.0 -X main.commit=a7297c511 -X main.date=2026-08-18T07:39:52Z" -o bin/gc ./cmd/gc
-No stable macOS signing identity found; leaving Go linker signature unchanged for gc.
-Set GC_SIGN_IDENTITY='<certificate name>' for persistent local TCC grants.
-Symlinked /Users/austin/.local/bin/gc -> /Users/austin/go/bin/gc
-Installed gc to /Users/austin/go/bin/gc
-bd version 1.1.0 (8e4e59d39)
-dolt version 2.2.2
+beads_1.3.4_darwin_arm64.tar.gz: OK
+dolt.tar.gz: OK
+gascity_1.5.1_darwin_arm64.tar.gz: OK
+bd version 1.3.4 (7ef2fd05e)
+dolt version 2.7.9
+1.5.1 (commit: 4f698fe2a7eefae49e545c5e38189f1b63fb9b39, built: 2026-10-24T10:12:21Z)
+Installed to /Users/<you>/.local/bin. Ensure it's on your PATH:
+  export PATH="$HOME/.local/bin:$PATH"
 ```
 
 Put `~/.local/bin` on your `PATH` for this terminal:
@@ -264,9 +263,9 @@ Required tools
 
 Pinned dependencies
   [ ok ] PATH includes /Users/austin/.local/bin
-  [ ok ] bd: 1.1.0 (pinned)
-  [ ok ] dolt: 2.2.2
-  [ ok ] gc: 1.4.0 (at or above the pinned 1.4.0)
+  [ ok ] bd: 1.3.4 (pinned)
+  [ ok ] dolt: 2.7.9
+  [ ok ] gc: 1.5.1 (at or above the pinned 1.5.1)
 
 Dolt identity
   [ ok ] dolt identity: Austin Born <austin@shinzolabs.com>
@@ -297,9 +296,9 @@ That's your machine ready for W3. Keep this terminal, or any new one, since your
 - **`gh auth: not authenticated`.** Run `gh auth login` and pick HTTPS, or use a personal access token. [Sign in to GitHub](#5-sign-in-to-github) covers both token types and the `gh auth setup-git` step they need. You need this before the rig gets pushed, which happens in W3.
 - **`bd: not found` right after `deps.sh` said it installed.** Almost always the `PATH` problem above. Confirm with `ls ~/.local/bin`.
 - **A checksum mismatch during `deps.sh`.** A partial download. Re-run it; the script fetches to a temporary directory and cleans up after itself.
-- **`gc: not found`, or a `gc` older than the pin.** Run `./deps.sh`, which builds `gc` at the pinned commit. The build needs Go on your `PATH`, so install it from [go.dev/dl](https://go.dev/dl/) first if the script says so. A `gc` *newer* than the pin passes: the check is a floor, not an exact match.
+- **`gc: not found`, or a `gc` older than the pin.** Run `./deps.sh`, which installs the pinned `gc` release, then check that `command -v gc` names `~/.local/bin/gc`. A `gc` *newer* than the pin passes: the check is a floor, not an exact match.
 - **`dolt identity: … unset`.** A warning, not a failure. W3's first step sets it, so carry on.
-- **`dolt` reports a different version than the pin.** That is a warning rather than a failure. It will probably work; mention it to an instructor so it can be ruled out if a later step misbehaves.
+- **`dolt` reports a version older than the pin.** That is a warning rather than a failure. It will probably work; mention it to an instructor so it can be ruled out if a later step misbehaves.
 
 ## What's next
 

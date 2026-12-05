@@ -166,6 +166,8 @@ check_pin() {
     ok "$name: ${actual:-present} (no pin found in deps.sh)"
   elif [ "$actual" = "$pinned_version" ]; then
     ok "$name: $actual (pinned)"
+  elif [ "${actual%.*}" = "${pinned_version%.*}" ] && version_at_least "$actual" "$pinned_version"; then
+    ok "$name: $actual (a later patch release of the pinned $pinned_version)"
   else
     warn "$name: ${actual:-unknown}, expected the pinned $pinned_version — re-run ./deps.sh if a step misbehaves"
   fi
@@ -174,8 +176,8 @@ check_pin bd "$BD_PINNED"
 
 if command -v dolt >/dev/null 2>&1; then
   dolt_actual="$(dolt version 2>/dev/null | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
-  if [ -n "$DOLT_PINNED" ] && [ "$dolt_actual" != "$DOLT_PINNED" ]; then
-    warn "dolt: ${dolt_actual:-unknown}, expected the pinned $DOLT_PINNED"
+  if [ -n "$DOLT_PINNED" ] && ! version_at_least "${dolt_actual:-0}" "$DOLT_PINNED"; then
+    warn "dolt: ${dolt_actual:-unknown}, expected the pinned $DOLT_PINNED or newer"
   else
     ok "dolt: ${dolt_actual:-present}"
   fi
@@ -183,7 +185,7 @@ else
   fail "dolt: not found — run ./deps.sh (or ./preflight.sh --install)"
 fi
 
-# deps.sh builds gc at its pinned commit, and bootstrap.sh refuses to run below
+# deps.sh installs the pinned gc release, and bootstrap.sh refuses to run below
 # that version — so a gc under the floor is a FAIL here, not the warning the
 # bd and dolt pins get. A newer gc passes: the gate is a floor, not a match.
 if command -v gc >/dev/null 2>&1; then
@@ -193,7 +195,7 @@ if command -v gc >/dev/null 2>&1; then
   elif version_at_least "${gc_actual:-0}" "$GC_PINNED"; then
     ok "gc: ${gc_actual:-unknown} (at or above the pinned $GC_PINNED)"
   elif [ -z "$gc_actual" ] && gc_commit="$(gc_box_commit)"; then
-    ok "gc: source build at commit $gc_commit (the cloud box build, newer than the pinned $GC_PINNED)"
+    ok "gc: source build at commit $gc_commit (the cloud box build)"
   else
     fail "gc: ${gc_actual:-unknown} is older than the pinned $GC_PINNED — run ./deps.sh (or ./preflight.sh --install)"
   fi
