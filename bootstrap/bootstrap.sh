@@ -50,20 +50,21 @@ if ! command -v bd &> /dev/null; then
 fi
 
 bd_version=$(bd version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
-if [[ "$bd_version" != "$BD_PINNED" ]]; then
+# The pin or a later patch release of it passes, as Homebrew's beads moves on.
+if [[ "${bd_version%.*}" != "${BD_PINNED%.*}" ]] || (( 10#${bd_version##*.} < 10#${BD_PINNED##*.} )); then
   echo "==> bd is not on the correct version (found: ${bd_version:-unknown})"
-  echo "==> Please install bd ${BD_PINNED}."
+  echo "==> Please install bd ${BD_PINNED} or a later patch release of it."
   exit 1
 fi
 
 if ! command -v gc &> /dev/null; then
   echo "==> gc could not be found"
-  echo "==> Please run ./deps.sh, which builds the pinned gc."
+  echo "==> Please run ./deps.sh, which installs the pinned gc."
   exit 1
 fi
 
-# gc is checked as a MINIMUM, not an exact match. deps.sh now builds gc at its
-# pinned commit, so anyone who ran it arrives exactly on the pin — but a
+# gc is checked as a MINIMUM, not an exact match. deps.sh installs the pinned gc
+# release, so anyone who ran it arrives exactly on the pin — but a
 # participant who installed a newer gc themselves should still get through. An
 # exact-match gate rejects every one of them the moment gc moves, which is what
 # it did. The floor tracks the pin in deps.sh, so raising it stays one edit.
@@ -105,7 +106,7 @@ if [ -z "$gc_version" ] && gc_commit="$(gc_box_commit)"; then
   echo "==> gc is the cloud box build at commit ${gc_commit}"
 elif ! version_at_least "$gc_version" "$GC_MIN_VERSION"; then
   echo "==> gc is older than this tutorial supports (found: ${gc_version:-unknown})"
-  echo "==> Please run ./deps.sh, which builds gc ${GC_MIN_VERSION}."
+  echo "==> Please run ./deps.sh, which installs gc ${GC_MIN_VERSION}."
   exit 1
 fi
 
@@ -116,9 +117,10 @@ if ! command -v dolt &> /dev/null; then
 fi
 
 dolt_version=$(dolt version | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)
-if [[ "$dolt_version" != "$DOLT_PINNED" ]]; then
+# Dolt is a floor like gc, so a newer release from Homebrew passes.
+if [ -z "$dolt_version" ] || ! version_at_least "$dolt_version" "$DOLT_PINNED"; then
   echo "==> dolt is not on the correct version (found: ${dolt_version:-unknown})"
-  echo "==> Please install dolt ${DOLT_PINNED}."
+  echo "==> Please install dolt ${DOLT_PINNED} or newer."
   exit 1
 fi
 
