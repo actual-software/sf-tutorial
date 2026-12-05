@@ -75,7 +75,7 @@ Find the beads list in the dashboard, then pick the bead you watched move in W3.
 
 A bead is not just a title and a status. Every field on it is either something a human set or something an agent recorded, and the second kind is what makes a factory traceable.
 
-**Copy and paste**, with that bead's id in place of `<bead-id>`. It's the id you passed to `gc sling` in W3, such as `aa-gf8.1`. The id `gc sling` printed back belongs to the workflow it started, the bead titled `mol-polecat-pr`.
+**Copy and paste**, with that bead's id in place of `<bead-id>`. It's the id you passed to `gc sling` in W3, such as `aa-gf8.1`. The id `gc sling` printed back belongs to the workflow it started, the bead titled `mol-polecat-pr`, or `mol-polecat-work` on a rig without GitHub.
 
 ```bash
 cd "$SFI_PATH/ascii-art"
@@ -101,7 +101,7 @@ bd show "$BEAD" --json | jq '.[0]'
 bd show "$BEAD" --json | jq '.[0].metadata'
 ```
 
-That is where the architect wrote `architect_approved`, where the PR flow recorded its branch and pull request, and where a bounce recorded its reason. **A bead is the audit trail**, and the reason the factory is debuggable at all is that agents write their reasoning onto the work rather than into a log that scrolls away.
+That is where the architect wrote `architect_approved`, where the PR flow, which needs GitHub, recorded its branch and pull request, and where a bounce recorded its reason. **A bead is the audit trail**, and the reason the factory is debuggable at all is that agents write their reasoning onto the work rather than into a log that scrolls away.
 
 Two commands worth keeping:
 

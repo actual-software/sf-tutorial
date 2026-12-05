@@ -13,7 +13,7 @@ Running the two days on your own machine instead? You don't need this page. Go s
 - [Step 3: find or create your box](#step-3-find-or-create-your-box)
 - [Step 4: open the box's terminal](#step-4-open-the-boxs-terminal)
 - [Step 5: sign in to your coding agent](#step-5-sign-in-to-your-coding-agent)
-- [Step 6: sign in to GitHub on the box](#step-6-sign-in-to-github-on-the-box)
+- [Step 6: sign in to GitHub on the box (optional)](#step-6-sign-in-to-github-on-the-box-optional)
 - [Step 7: back to the tutorial](#step-7-back-to-the-tutorial)
 - [Everyday commands](#everyday-commands)
 - [Your boxes in a browser](#your-boxes-in-a-browser)
@@ -39,7 +39,7 @@ flowchart TD
     C -->|Yes| E[4 · Open the box's terminal]
     D --> E
     E --> F[5 · Sign in to your coding agent]
-    F --> G[6 · Sign in to GitHub]
+    F --> G[6 · Sign in to GitHub, optional]
     G --> H[7 · Back to W2]
 ```
 
@@ -233,9 +233,9 @@ gemini -p 'Reply with exactly: FACTORY_OK'
 
 Claude and Gemini each answer `FACTORY_OK`, the same check the box's own setup runs. Codex prints `Logged in using ChatGPT`.
 
-## Step 6: sign in to GitHub on the box
+## Step 6: sign in to GitHub on the box (optional)
 
-Your factory pushes to GitHub from the box, so `gh` needs your account there as well.
+Skip to [step 7](#step-7-back-to-the-tutorial) unless your rig will live on GitHub. The base factory publishes its work as GitHub pull requests through `gh`, while a rig with its remote on this machine or on Bitbucket merges its work straight into `main` and needs no GitHub account. For GitHub, `gh` needs your account on the box.
 
 **Copy and paste**
 
@@ -245,7 +245,7 @@ gh auth login
 
 Press Enter at each question to take the defaults: **GitHub.com**, **HTTPS**, **Yes** to authenticating Git, and **Login with a web browser**. It then prints a one-time code. Open https://github.com/login/device in your laptop's browser, enter that code and approve the request. Along the way you'll see two warnings, one saying `gh` couldn't copy the code to a clipboard and one saying it couldn't open a browser, and both are expected on a box that has neither.
 
-Rather not grant the CLI your whole account? Paste a token instead, as [W2's GitHub sign-in section](./progression/W2-cloud-box-and-preflight.md#5-sign-in-to-github) describes, since those steps work the same on the box.
+Rather not grant the CLI your whole account? Paste a token instead, as [W2's GitHub sign-in section](./progression/W2-cloud-box-and-preflight.md#5-sign-in-to-github-optional) describes, since those steps work the same on the box.
 
 Check it:
 

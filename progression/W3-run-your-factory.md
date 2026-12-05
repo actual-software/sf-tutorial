@@ -14,7 +14,7 @@
   - [4. Confirm Dolt is running](#4-confirm-dolt-is-running)
   - [5. Register the ascii-art rig](#5-register-the-ascii-art-rig)
   - [6. Add the starting docs](#6-add-the-starting-docs)
-  - [7. Put the rig on GitHub](#7-put-the-rig-on-github)
+  - [7. Give the rig a remote](#7-give-the-rig-a-remote)
   - [8. Install the base factory](#8-install-the-base-factory)
   - [9. Run the factory checks](#9-run-the-factory-checks)
   - [10. Seed the beads queue](#10-seed-the-beads-queue)
@@ -30,13 +30,13 @@
 
 ## Objective
 
-By the end of this session you have a running software factory of your own: a city called `factory1`, a rig called `ascii-art` pushed to GitHub, the base factory pack installed, a seeded queue of work, and your first bead moving through the pipeline while you watch it.
+By the end of this session you have a running software factory of your own: a city called `factory1`, a rig called `ascii-art` pushed to its remote, the base factory pack installed, a seeded queue of work, and your first bead moving through the pipeline while you watch it.
 
 This is the factory you build on for the rest of the curriculum. Everything from here either tours it, observes it, or extends it.
 
 ## Prereqs
 
-- [W2](./W2-cloud-box-and-preflight.md) complete on one of its two paths. That leaves you a terminal, on your cloud box or on your own machine, with `gc`, `bd` and `dolt` installed, your coding agent and `gh` signed in, and this tutorial cloned into `$SFI_PATH`.
+- [W2](./W2-cloud-box-and-preflight.md) complete on one of its two paths. That leaves you a terminal, on your cloud box or on your own machine, with `gc`, `bd` and `dolt` installed, your coding agent signed in (and `gh`, for a rig on GitHub), and this tutorial cloned into `$SFI_PATH`.
 
 ## Context
 
@@ -71,7 +71,7 @@ Every step on this page runs in the terminal W2 left you in: the box's terminal 
 
 ### 1. Set your identity and beads role
 
-`gc init` stops before starting the city when Dolt has no author identity. `git` signs the rig's commits with whatever name it can guess, which on a box is `Ubuntu <ubuntu@box-…internal>`. And `gc doctor` reports an error until `beads.role` is set. The box doesn't set any of them, so set them now, with your own name and the email on your GitHub account, so the rig's commits show up as yours:
+`gc init` stops before starting the city when Dolt has no author identity. `git` signs the rig's commits with whatever name it can guess, which on a box is `Ubuntu <ubuntu@box-…internal>`. And `gc doctor` reports an error until `beads.role` is set. The box doesn't set any of them, so set them now, with your own name and email (the one on your GitHub or Bitbucket account, if the rig's remote is there), so the rig's commits show up as yours:
 
 **Copy and paste**
 
@@ -298,9 +298,9 @@ cp "$SFI_PATH/sf-tutorial/artifacts/docs/future/0002.ADR.TESTING.md" \
 
 Those two decision records are what the architect reviews against once the factory starts working. `docs/current/` stays empty for now.
 
-### 7. Put the rig on GitHub
+### 7. Give the rig a remote
 
-The base factory publishes its work as pull requests, so the rig needs an upstream `main`. Create an empty repository on GitHub using [this link](https://github.com/new?name=ascii-art&description=A%20reference%20project%20for%20a%20software%20factory%20to%20build.), then:
+The base factory works through the rig's `origin`: the polecat pushes each branch there, and the refinery merges it into `main` there, or opens a GitHub pull request when the sling asks for one with `--on mol-polecat-pr`. So the rig needs a remote with `main` on it. Only the pull-request path needs GitHub, and it's the one these pages follow.
 
 **Copy and paste**
 
@@ -312,16 +312,24 @@ git add docs/ .gitignore
 git commit -m "Add docs describing initial vision for ASCII Art project"
 ```
 
-Replace `<your-github-handle>` with the org or user that owns the empty repo:
+Then pick the remote:
 
-**Copy and paste**
+| Remote | Steps | Finished work |
+| --- | --- | --- |
+| GitHub | Create an empty repository with [this link](https://github.com/new?name=ascii-art&description=A%20reference%20project%20for%20a%20software%20factory%20to%20build.), signed in with `gh` as in [W2](./W2-cloud-box-and-preflight.md#5-sign-in-to-github-optional). Its URL is `https://github.com/<your-github-handle>/ascii-art.git`. | A pull request, for a sling with `--on mol-polecat-pr` |
+| Bitbucket | Choose **Create → Repository**, pick your workspace and a project, name it `ascii-art`, and set both "Include a README?" and "Include .gitignore?" to **No**. Its URL is the HTTPS or SSH one the **Clone** button shows, whichever your `git` already has credentials for. | Merged into `main` on Bitbucket |
+| This machine | Run `git init --bare -b main "$SFI_PATH/ascii-art-origin.git"`. Its URL is that path. | Merged into `main` in that repository |
+
+**Copy and paste**, with the remote's URL in place of `<clone-url>`
 
 ```bash
-git remote add origin https://github.com/<your-github-handle>/ascii-art.git
+git remote add origin <clone-url>
 git push -u origin main
 ```
 
 **Outcome:** `git status` reports `main` tracking `origin/main`. The one untracked entry it may list is your coding agent's folder, such as `.claude/`, where `gc` keeps the agent's skills for the rig. Leave it untracked.
+
+On Bitbucket or this machine, sling with `--on mol-polecat-work` wherever these pages say `--on mol-polecat-pr`, because that pull request goes through `gh` to GitHub. `mol-polecat-work` is the formula `mol-polecat-pr` extends, and with it the refinery still runs its checks and approval gate, then merges the work into `main` on your remote.
 
 ### 8. Install the base factory
 
@@ -519,7 +527,7 @@ Next steps:
 
 ### 1. Sling your first bead
 
-To start work by hand you *sling* a bead at an agent. Every sling at the polecat carries `--on mol-polecat-pr`, the formula that tells the refinery to publish the work as a pull request. Leave it off and the refinery merges the polecat's branch straight into `main` instead.
+To start work by hand you *sling* a bead at an agent. Every sling at the polecat carries `--on mol-polecat-pr`, the formula that tells the refinery to publish the work as a pull request. On a rig whose remote isn't on GitHub, put `--on mol-polecat-work` in its place, and the refinery merges the polecat's branch straight into `main` instead. A sling with neither starts no workflow, so keep one of them on every sling.
 
 **Copy and paste**
 
@@ -557,7 +565,7 @@ cd "$SFI_PATH/factory1"
 gc session attach mayor
 ```
 
-Ask it something: *What is the status of the factory?* or *Sling the bead for c.md at the polecat with mol-polecat-pr.* Naming the formula keeps the mayor on the pull-request path.
+Ask it something: *What is the status of the factory?* or *Sling the bead for c.md at the polecat with mol-polecat-pr.* Naming the formula keeps the mayor on the pull-request path. For a rig whose remote isn't on GitHub, ask for `mol-polecat-work` by name, since the mayor otherwise picks the pull-request path.
 
 > **Detach with `Ctrl-b` then `d`.** Do **not** use `Ctrl-c` — that interrupts the agent, and exiting that way kills the session inside Gas City. `Ctrl-b` `d` returns you to your shell with the mayor still running.
 
@@ -634,7 +642,7 @@ The bead you slung changes hands several times on its way through: polecat to re
 | `open` | Waiting for the next agent. Right after the sling it also stays `open` while the polecat works the formula's step beads: those are the `in_progress` ones `bd list --status=in_progress` shows, under a bead titled `mol-polecat-pr` |
 | `in_progress` | An agent has claimed it and is working on it now |
 | `blocked` | An agent stopped it and wrote the reason on the bead. The base factory doesn't do this; the gates you can add on Day 2 do |
-| `closed` | Done. The refinery opened the pull request, and the bead's `pr_url` links to it |
+| `closed` | Done. The refinery opened the pull request, and the bead's `pr_url` links to it. With `--on mol-polecat-work`, the refinery merged the work into `main` on your remote instead |
 
 The work can also be sent back. When the architect or the refinery's approval step rejects it, the bead returns to the polecat, `open` again, with a `rejection_reason` that starts `architect:` or `approval-review:`. The architect's rejections are capped at two, after which the refinery lets the bead through. The approval step has no cap. Its checklist asks for a one-file diff, the bead's `target_file` when it has one, and the refinery applies it with judgment: in testing it approved a two-file change on a bead with no `target_file`. If a bead keeps coming back with the same `approval-review:` reason, read the reason and narrow or split the bead, so it doesn't loop.
 
@@ -644,7 +652,7 @@ A bead also drops back to `open` when the session holding it ends early. The run
 
 ### 5. Reflect
 
-You have a city, a rig on GitHub, a base factory carrying every primitive, 28 beads of real work, and at least one bead that moved through the pipeline while you watched. Nothing you build for the rest of the curriculum starts from scratch; it starts from here.
+You have a city, a rig with a remote, a base factory carrying every primitive, 28 beads of real work, and at least one bead that moved through the pipeline while you watched. Nothing you build for the rest of the curriculum starts from scratch; it starts from here.
 
 ## Verification
 
@@ -708,7 +716,7 @@ Nothing's running yet, though the city's files exist. Run the two `dolt config` 
 
 ### `git push` can't sign in to GitHub
 
-It asks for a username, or fails with `Authentication failed`. Run `gh auth status`, and if it doesn't name your account, run `gh auth login` the way W2 describes. Then run `gh auth setup-git`, which points `git` at that sign-in, and push again.
+This applies only to a GitHub remote. It asks for a username, or fails with `Authentication failed`. Run `gh auth status`, and if it doesn't name your account, run `gh auth login` the way W2 describes. Then run `gh auth setup-git`, which points `git` at that sign-in, and push again.
 
 ### `gc status` shows `Controller: stopped` and `bd` reports Dolt unreachable
 
