@@ -199,7 +199,7 @@ gc doctor
 
 Run the verification you wrote in the map's own column, not a different one that is easier to satisfy.
 
-Sling at the polecat that carries your change: `<your-rig-name>/<the-option-pack>.polecat` for an option, or `<your-rig-name>/<your-pack>.polecat` for a pack of your own. `gc agent list --rig <your-rig-name>` shows every polecat your rig has, one per import. Keep `--on mol-polecat-pr` on every sling, so the work comes back as a pull request on your repo instead of a merge into its `main`. A gate that sits in front of the polecat, such as the [bead gate](../hardening/06-bead-gate-checks.md), takes the bead first instead, and its page shows that sling.
+Sling at the polecat that carries your change: `<your-rig-name>/<the-option-pack>.polecat` for an option, or `<your-rig-name>/<your-pack>.polecat` for a pack of your own. `gc agent list --rig <your-rig-name>` shows every polecat your rig has, one per import. Keep `--on mol-polecat-pr` on every sling, so the work comes back as a pull request on your repo instead of a merge into its `main`. That pull request needs GitHub, so on a rig whose remote is elsewhere, leave it off and review the merge instead. A gate that sits in front of the polecat, such as the [bead gate](../hardening/06-bead-gate-checks.md), takes the bead first instead, and its page shows that sling.
 
 **Copy and paste**
 
