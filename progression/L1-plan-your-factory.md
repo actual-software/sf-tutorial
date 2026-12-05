@@ -57,7 +57,7 @@ Register the rig as a **sibling** of the city, the same shape [W3](./W3-run-your
 Clone it with the URL its host gives you:
 
 - **GitHub.** Use the HTTPS URL, `https://github.com/<owner>/<repo>.git`. On a cloud box, `gh auth login` set `git` up to sign in over HTTPS, and the box has no SSH key for GitHub, so an SSH URL (`git@github.com:…`) fails there.
-- **Bitbucket or another host.** Copy the URL the repository's **Clone** button shows, HTTPS or SSH, whichever your `git` already has credentials for. Over HTTPS with none stored, `git clone` asks you to sign in. Your slings on this rig leave off `--on mol-polecat-pr`, as in [W3](./W3-run-your-factory.md#7-give-the-rig-a-remote).
+- **Bitbucket or another host.** Copy the URL the repository's **Clone** button shows, HTTPS or SSH, whichever your `git` already has credentials for. Over HTTPS with none stored, `git clone` asks you to sign in. Your slings on this rig use `--on mol-polecat-work` in place of `--on mol-polecat-pr`, as in [W3](./W3-run-your-factory.md#7-give-the-rig-a-remote).
 
 **Copy and paste**
 
@@ -196,7 +196,7 @@ cd "$SFI_PATH/factory1"
 gc sling <your-rig-name>/base-factory.polecat <the-third-bead-id> --on mol-polecat-pr
 ```
 
-`--on mol-polecat-pr` is what makes the factory hand the work back as a pull request on your repo, which needs GitHub. Without it the refinery merges the polecat's branch straight into your `main`, so on any other host, run the sling without it. Name the polecat in full, `<your-rig-name>/base-factory.polecat`: with the base factory on two rigs, the short `--rig <your-rig-name> polecat` form no longer resolves.
+`--on mol-polecat-pr` is what makes the factory hand the work back as a pull request on your repo, which needs GitHub. On any other host, sling with `--on mol-polecat-work` in its place, and the refinery merges the polecat's branch straight into your `main`. Name the polecat in full, `<your-rig-name>/base-factory.polecat`: with the base factory on two rigs, the short `--rig <your-rig-name> polecat` form no longer resolves.
 
 Then watch it, from your own rig:
 
@@ -227,7 +227,7 @@ cd "$MY_RIG_PATH" && bd list --status open
 
 ## Ceiling
 
-Sling your *well-specified* bead (the second one) the same way, with `--on mol-polecat-pr`, let it run all the way through to a pull request, and read the diff properly. Not to merge it, but to answer one question: would you have written it that way?
+Sling your *well-specified* bead (the second one) the same way, with `--on mol-polecat-pr`, let it run all the way through to a pull request, and read the diff properly. Not to merge it, but to answer one question: would you have written it that way? Off GitHub, where the sling uses `--on mol-polecat-work`, the refinery merges it for you, so read the diff of that merge in `main`.
 
 Whatever the answer is, it becomes a capability-map row in the next lab. "The implementer does not know we use X" is an agent-layer change. "Nobody checked the tests ran" is a formula-layer change. That single read produces better rows than any amount of thinking about the factory in the abstract.
 

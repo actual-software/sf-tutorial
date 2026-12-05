@@ -329,7 +329,7 @@ git push -u origin main
 
 **Outcome:** `git status` reports `main` tracking `origin/main`. The one untracked entry it may list is your coding agent's folder, such as `.claude/`, where `gc` keeps the agent's skills for the rig. Leave it untracked.
 
-On Bitbucket or this machine, leave `--on mol-polecat-pr` off every sling from here on, because its pull request goes through `gh` to GitHub. The refinery still runs its checks and approval gate, then merges the work into `main` on your remote.
+On Bitbucket or this machine, sling with `--on mol-polecat-work` wherever these pages say `--on mol-polecat-pr`, because that pull request goes through `gh` to GitHub. `mol-polecat-work` is the formula `mol-polecat-pr` extends, and with it the refinery still runs its checks and approval gate, then merges the work into `main` on your remote.
 
 ### 8. Install the base factory
 
@@ -527,7 +527,7 @@ Next steps:
 
 ### 1. Sling your first bead
 
-To start work by hand you *sling* a bead at an agent. Every sling at the polecat carries `--on mol-polecat-pr`, the formula that tells the refinery to publish the work as a pull request. Leave it off and the refinery merges the polecat's branch straight into `main` instead, which is the way for a rig whose remote isn't on GitHub: run the sling below without `--on mol-polecat-pr`, and its workflow is `mol-polecat-work`.
+To start work by hand you *sling* a bead at an agent. Every sling at the polecat carries `--on mol-polecat-pr`, the formula that tells the refinery to publish the work as a pull request. On a rig whose remote isn't on GitHub, put `--on mol-polecat-work` in its place, and the refinery merges the polecat's branch straight into `main` instead. A sling with neither starts no workflow, so keep one of them on every sling.
 
 **Copy and paste**
 
@@ -642,7 +642,7 @@ The bead you slung changes hands several times on its way through: polecat to re
 | `open` | Waiting for the next agent. Right after the sling it also stays `open` while the polecat works the formula's step beads: those are the `in_progress` ones `bd list --status=in_progress` shows, under a bead titled `mol-polecat-pr` |
 | `in_progress` | An agent has claimed it and is working on it now |
 | `blocked` | An agent stopped it and wrote the reason on the bead. The base factory doesn't do this; the gates you can add on Day 2 do |
-| `closed` | Done. The refinery opened the pull request, and the bead's `pr_url` links to it. Without `--on mol-polecat-pr`, the refinery merged the work into `main` on your remote instead |
+| `closed` | Done. The refinery opened the pull request, and the bead's `pr_url` links to it. With `--on mol-polecat-work`, the refinery merged the work into `main` on your remote instead |
 
 The work can also be sent back. When the architect or the refinery's approval step rejects it, the bead returns to the polecat, `open` again, with a `rejection_reason` that starts `architect:` or `approval-review:`. The architect's rejections are capped at two, after which the refinery lets the bead through. The approval step has no cap. Its checklist asks for a one-file diff, the bead's `target_file` when it has one, and the refinery applies it with judgment: in testing it approved a two-file change on a bead with no `target_file`. If a bead keeps coming back with the same `approval-review:` reason, read the reason and narrow or split the bead, so it doesn't loop.
 
