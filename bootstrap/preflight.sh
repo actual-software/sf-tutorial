@@ -131,15 +131,21 @@ else
   fail "timeout: none of timeout, gtimeout or python3 found on PATH — brew install coreutils (macOS) or apt install coreutils (Linux)"
 fi
 
+# --------------------------------------------------------------------------
+head2 "GitHub (optional)"
+
+# gh signs git in to GitHub and opens the base factory's pull requests. A rig
+# whose remote isn't on GitHub never calls it, so a missing or signed-out gh
+# is a warning.
 if command -v gh >/dev/null 2>&1; then
   ok "gh: $(gh --version 2>/dev/null | head -1)"
   if gh auth status >/dev/null 2>&1; then
     ok "gh auth: authenticated"
   else
-    fail "gh auth: not authenticated — run 'gh auth login', or see W2's 'Sign in to GitHub' step for the token route"
+    warn "gh auth: not signed in — needed only for a rig on GitHub; if yours is, run 'gh auth login' as W2's 'Sign in to GitHub' step describes"
   fi
 else
-  fail "gh: not found on PATH"
+  warn "gh: not found on PATH — needed only for a rig on GitHub"
 fi
 
 # --------------------------------------------------------------------------

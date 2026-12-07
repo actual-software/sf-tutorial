@@ -136,6 +136,8 @@ cat "$SFI_PATH/sf-tutorial/artifacts/packs/pr-gate-rig/formulas/mol-polecat-pr.f
 
 The step body is a prompt. It is a set of instructions an agent reads, which is why the file reads like documentation with commands in it.
 
+`mol-polecat-pr` is the reference factory's pull-request gate, and it needs GitHub, because the refinery opens the pull request with `gh`. On a rig whose remote is elsewhere, your slings name `mol-polecat-work`, the formula it extends, in its place, and the file above still shows how a formula works.
+
 ### 5. Orders: the trigger
 
 Your factory has two, and they were chosen to differ in exactly one way.
@@ -238,7 +240,7 @@ cat "$SFI_PATH/sf-tutorial/artifacts/packs/pr-gate-city/pack.toml"
 sed -n '1,60p' "$SFI_PATH/sf-tutorial/artifacts/packs/pr-gate-city/agents/mayor/prompt.template.md"
 ```
 
-The mayor's behavior is configuration that packs contribute to, which means a capability you install can teach the coordinator about itself.
+The mayor's behavior is configuration that packs contribute to, which means a capability you install can teach the coordinator about itself. This one teaches it GitHub pull requests, so on a rig whose remote isn't on GitHub, name `mol-polecat-work` when you ask the mayor to sling.
 
 ### 9. Write the channel document
 
