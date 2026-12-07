@@ -17,7 +17,7 @@ This folder contains the bootstrap scripts for the Software Factory Intensive tu
 
    Open `.env` with `nano .env` and follow the instructions in the code comments to update your settings. `nano` ships with the box and is not modal: `Ctrl-O` then `Enter` saves, and `Ctrl-X` exits. Swap in a different editor if you already have one you prefer.
 
-2. Install the pegged versions of `bd`, `dolt` and `gc`. The pins are declared in `deps.sh`, which is the one place they live. Read them there rather than from this page, so there is only one copy to keep current. `bd` and `dolt` arrive as release archives; `gc` is built from source at a pinned commit, so budget a few minutes for the first run and expect a later one to skip the build.
+2. Install the pegged versions of `bd`, `dolt` and `gc`. The pins are declared in `deps.sh`, which is the one place they live. Read them there rather than from this page, so there is only one copy to keep current. All three arrive as release archives, each checked against its release's SHA-256 before it's installed, so a run takes about a minute and is safe to repeat.
 
 	```bash
 	chmod +x deps.sh
